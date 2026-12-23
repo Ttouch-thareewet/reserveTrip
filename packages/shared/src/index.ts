@@ -156,3 +156,11 @@ export interface BookingService {
   ): Promise<Booking>;
   cancelHold(id: string): Promise<void>;
 }
+export type {
+  AdminBooking,
+  AdminSailing,
+  AdminSnapshot,
+  AdminFilters,
+  AdminService,
+  AdminPaymentStatus,
+} from './admin';

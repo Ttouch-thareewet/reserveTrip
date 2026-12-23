@@ -1,6 +1,13 @@
-# Yourboat — Customer Frontend Prototype
+# Yourboat — Customer & Admin Frontend Prototypes
 
 ต้นแบบเว็บจองเรือล่องเจ้าพระยาและ Dinner Cruise ภาษาไทย ออกแบบ Navy / Ivory / Gold รองรับมือถือ แท็บเล็ต และเดสก์ท็อป ทดลองจองได้ตั้งแต่เลือกเรือถึงใบยืนยัน ใช้ข้อมูลจำลองทั้งหมด
+
+## เดโมออนไลน์สองแอป
+
+- **Customer:** https://ttouch-thareewet.github.io/reserveTrip/
+- **Admin:** https://ttouch-thareewet.github.io/reserveTrip/admin/
+
+Admin เป็น React app แยกใน `apps/admin` มีภาพรวม ที่นั่ง จำนวนเค้ก รายการจอง สถานะจ่ายเงินรายคน ยอดค้างชำระ และรายงานครัว/CSV **ใช้รายการจอง mock แยกจาก Customer ยังไม่เชื่อมการจองจริงข้ามสองแอป** ดู [คู่มือ Admin](apps/admin/README.md)
 
 ## เริ่มใช้งาน
 
@@ -14,7 +21,8 @@ npm run dev
 เปิด **http://localhost:5173** (ผูกกับ `127.0.0.1` เท่านั้น) กด `Ctrl+C` ใน Terminal เพื่อหยุดเซิร์ฟเวอร์
 
 ```bash
-npm run build      # TypeScript + production build
+npm run dev:admin  # เปิด Admin ที่ http://localhost:5174
+npm run build      # TypeScript + production build ทั้งสองแอป
 npm run preview    # เปิด production build ที่ http://localhost:4173
 npm test           # unit / mock service tests
 npm run test:e2e   # browser tests; เปิด dev server อีก terminal ก่อน
@@ -41,7 +49,7 @@ apps/
   customer/
     src/
       components/          # Presentation และ shadcn/ui source components
-      data/catalog.ts      # เรือ แพ็กเกจ รูป รอบ ราคา override และเนื้อหาจำลอง
+      data/catalog.ts      # re-export catalog กลางจาก packages/shared
       services/
         index.ts           # สลับ provider จุดเดียว
         mock-service.ts    # Mock API + inventory/hold lifecycle
@@ -52,9 +60,9 @@ apps/
       lib/                 # formatting / utility / UI status labels
     public/images/         # รูปตัวอย่างในเครื่อง
     e2e/                   # Playwright desktop + mobile tests
-  admin/README.md          # ขอบเขตในอนาคต ยังไม่มี Admin App
+  admin/                   # React Admin Mock แยก app (ภาพรวม/จอง/ที่นั่ง/ครัว)
 backend/README.md          # ขอบเขตในอนาคต ยังไม่มี Backend
-packages/shared/src/       # TypeScript domain interfaces และ Service contract
+packages/shared/src/       # Types, Service contracts และ demo/catalog กลาง
 docs/
   ARCHITECTURE.md           # API contract และแนวทาง Admin/Inventory
   IMAGE_CREDITS.md          # ที่มาภาพประกอบ
@@ -71,7 +79,7 @@ UI อ่านข้อมูลผ่าน `BookingService` และ TanStac
 
 ## ขอบเขตต้นแบบ
 
-- ไม่มี Backend, Database, Admin, Payment Gateway หรืออีเมลจริง ภาพ QR ใช้ชำระเงินไม่ได้ ช่องบัตรทดสอบอ่านอย่างเดียว ไม่รับหรือเก็บข้อมูลบัตร
+- ไม่มี Backend, Database, Authentication, Payment Gateway หรืออีเมลจริง (มี Admin Mock แยกชุดข้อมูล) ภาพ QR ใช้ชำระเงินไม่ได้ ช่องบัตรทดสอบอ่านอย่างเดียว ไม่รับหรือเก็บข้อมูลบัตร
 - รายการจองและข้อมูลสมมติของผู้จองเก็บใน `localStorage` (`yourboat.mock-bookings.v1`) ของเบราว์เซอร์นี้ ไม่ควรกรอกข้อมูลส่วนตัวจริง ปิดแท็บแล้วการจองยังอยู่จนล้าง Site Data
 - จำนวนผู้โดยสารร่างเก็บใน `sessionStorage` (`yourboat.draft.v1`) ไม่เก็บข้อมูลบัตร
 - Mock recheck ที่นั่งและหมดอายุ hold ได้ในเครื่องเดียว **ไม่ใช่ inventory ที่รองรับ concurrent clients** ไม่มี transaction, auth, webhook, cross-device sync หรือระบบส่งอีเมล
@@ -88,6 +96,14 @@ UI อ่านข้อมูลผ่าน `BookingService` และ TanStac
 npm run build:pages
 ```
 
-คำสั่งนี้ build สำหรับ `/reserveTrip/` โดยเฉพาะ ส่วน `npm run dev` ตามปกติยังใช้ BrowserRouter และรันที่ root localhost ได้เหมือนเดิม
+คำสั่งนี้ build Customer สำหรับ `/reserveTrip/` และ Admin สำหรับ `/reserveTrip/admin/` รวมเป็น `site/` โดยค่า base เปลี่ยนผ่าน `VITE_BASE_PATH` ได้ ส่วน `npm run dev` ตามปกติยังใช้ BrowserRouter และรันที่ root localhost ได้เหมือนเดิม
 
 การจองบนเดโมเป็น mock และข้อมูลแยกกันตาม browser/device ไม่มีการรับเงินหรือส่งอีเมลจริง ไม่ต้องเปิดเครื่องเจ้าของโปรเจกต์ค้างไว้เพื่อให้ผู้อื่นดูเดโม
+
+Admin local ใช้ BrowserRouter เช่นเดียวกัน และ production ใช้ HashRouter ตัว build script ส่ง base path ให้แต่ละแอปแยกกัน ตัวอย่างทดสอบ static preview:
+
+```bash
+PLAYWRIGHT_ADMIN_URL=http://127.0.0.1:4173/reserveTrip/admin/ PLAYWRIGHT_ROUTER_MODE=hash npm run test:e2e:admin
+```
+
+ต้องเปิด static server ที่แมป `site/` ใต้ `/reserveTrip/` ก่อนทดสอบคำสั่งนี้ หรือกำหนด `PLAYWRIGHT_ADMIN_URL` เป็นลิงก์ Pages เพื่อทดสอบเดโมออนไลน์

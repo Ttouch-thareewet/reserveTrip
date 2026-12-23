@@ -24,14 +24,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Build static demo
-        run: npm run build
+        run: npm run build:pages
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
           VITE_ROUTER_MODE: hash
           VITE_DATA_SOURCE: mock
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: apps/customer/dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
