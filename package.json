@@ -1,0 +1,21 @@
+{
+  "name": "yourboat-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/customer",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@yourboat/customer -- --host 127.0.0.1",
+    "build": "npm run build --workspace=@yourboat/customer",
+    "test": "npm run test --workspace=@yourboat/customer",
+    "preview": "npm run preview --workspace=@yourboat/customer -- --host 127.0.0.1",
+    "test:e2e": "npm run test:e2e --workspace=@yourboat/customer",
+    "build:pages": "VITE_BASE_PATH=/reserveTrip/ VITE_ROUTER_MODE=hash npm run build"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
